@@ -1,6 +1,6 @@
 import type { DomainCollectionManifest } from './domain-artifacts.js'
 
-export type ComparableManifest = Omit<DomainCollectionManifest, 'SchemaVersion'> & { SchemaVersion: 1 | 2 }
+export type ComparableManifest = Omit<DomainCollectionManifest, 'SchemaVersion'> & { SchemaVersion: 1 | 2 | 3 }
 
 export type ReleaseDecision = {
   Changed: boolean
@@ -22,7 +22,9 @@ function ParseCount(Counts: Record<string, unknown>, Name: string): number {
 
 export function ParseDomainCollectionManifest(Value: unknown, Name: string): ComparableManifest {
   if (!IsRecord(Value)) throw new TypeError(`${Name} must contain an object`)
-  if (Value['SchemaVersion'] !== 1 && Value['SchemaVersion'] !== 2) throw new TypeError(`${Name} has an unsupported SchemaVersion`)
+  if (Value['SchemaVersion'] !== 1 && Value['SchemaVersion'] !== 2 && Value['SchemaVersion'] !== 3) {
+    throw new TypeError(`${Name} has an unsupported SchemaVersion`)
+  }
   if (typeof Value['ContentHash'] !== 'string' || !/^[a-f0-9]{64}$/.test(Value['ContentHash'])) {
     throw new TypeError(`${Name} must contain a SHA-256 ContentHash`)
   }

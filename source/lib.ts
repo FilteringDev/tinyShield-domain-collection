@@ -46,7 +46,7 @@ export function isAllowedToRun(Url: URL): boolean {
     const Candidate = Parts.slice(Index).join('.')
     if (BinarySearch(Candidate)) return true
     for (let End = Index + 1; End < Parts.length; End += 1) {
-      if (BinarySearch(`${Parts.slice(Index, End).join('.')}.*`)) return true
+      if (BinarySearch(`${Parts.slice(Index, End).join('.')}.tld`)) return true
     }
   }
 

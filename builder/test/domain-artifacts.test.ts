@@ -10,8 +10,8 @@ function CreateContainer(Reverse: boolean = false): Map<string, Set<string> | Se
 
   return new Map<string, Set<string> | Set<Set<string>> | Map<unknown, unknown>>([
     ['Groups', new Map()],
-    ['Normal', new Set(Order(['z.example', 'example.*', 'm.example']))],
-    ['Full', new Set(Order(['z.example', 'test.org', 'middle.net', 'example.com', 'a.example', 'wild.*']))],
+    ['Normal', new Set(Order(['z.example', 'example.tld', 'm.example']))],
+    ['Full', new Set(Order(['z.example', 'test.org', 'middle.net', 'example.com', 'a.example', 'wild.tld']))],
     ['EachDomain', new Set(Order([
       new Set(Order(['z.example', 'a.example'])),
       new Set(Order(['beta.test', 'alpha.test']))
@@ -63,7 +63,7 @@ test('normalizes flat and grouped domain views', () => {
   const Artifacts = CreateDomainArtifacts(CreateContainer(), '4.0.5')
 
   expect(ParseJsonFile(Artifacts, 'normal.json')).toEqual([
-    'example.*',
+    'example.tld',
     'm.example',
     'z.example'
   ])
@@ -86,7 +86,7 @@ test('records source metadata and view counts', () => {
 
   expect(Artifacts.Manifest.ContentHash).toMatch(/^[a-f0-9]{64}$/)
   expect(Artifacts.Manifest).toEqual({
-    SchemaVersion: 2,
+    SchemaVersion: 3,
     ContentHash: Artifacts.Manifest.ContentHash,
     SourcePackage: '@filteringdev/tinyshield-lib',
     SourcePackageVersion: '4.0.5',
@@ -100,7 +100,7 @@ test('records source metadata and view counts', () => {
 })
 
 test('rejects missing and empty views', () => {
-  expect(() => CreateDomainArtifacts(new Map(), '4.0.5')).toThrow('wildcard-preserving tinyshield-lib release')
+  expect(() => CreateDomainArtifacts(new Map(), '4.0.5')).toThrow('.tld-normalizing tinyshield-lib release')
   expect(() => CreateDomainArtifacts(new Map([['Groups', new Map()]]), '4.0.5')).toThrow('Normal must be a non-empty Set')
 
   const EmptyGroup = CreateContainer()
@@ -108,17 +108,21 @@ test('rejects missing and empty views', () => {
   expect(() => CreateDomainArtifacts(EmptyGroup, '4.0.5')).toThrow('EachDomain[0] must be a non-empty Set')
 })
 
-test('rejects non-string domains and an empty source version', () => {
+test('rejects non-string domains and legacy wildcard suffixes', () => {
   const InvalidDomain = CreateContainer() as Map<string, Set<unknown>>
   InvalidDomain.set('Full', new Set([42]))
 
   expect(() => CreateDomainArtifacts(InvalidDomain, '4.0.5')).toThrow('Full must contain only non-empty strings')
+
+  const LegacyWildcard = CreateContainer()
+  LegacyWildcard.set('Full', new Set(['example.*']))
+  expect(() => CreateDomainArtifacts(LegacyWildcard, '4.0.5')).toThrow('Full must use canonical .tld wildcard suffixes')
   expect(() => CreateDomainArtifacts(CreateContainer(), '')).toThrow('Source package version must not be empty')
 })
 
 test('generated library exposes a sorted, mutation-isolated domain API', async () => {
   const { Library, Root } = await ImportGeneratedLibrary()
-  const ExpectedDomains = ['a.example', 'example.com', 'middle.net', 'test.org', 'wild.*', 'z.example']
+  const ExpectedDomains = ['a.example', 'example.com', 'middle.net', 'test.org', 'wild.tld', 'z.example']
 
   const FirstList = Library.getDomainsList()
   const SecondList = Library.getDomainsList()

@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 const SourcePackage = '@filteringdev/tinyshield-lib'
 
 export type DomainCollectionManifest = {
-  SchemaVersion: 2
+  SchemaVersion: 3
   ContentHash: string
   SourcePackage: typeof SourcePackage
   SourcePackageVersion: string
@@ -44,6 +44,12 @@ function CompareGroups(Left: readonly string[], Right: readonly string[]): numbe
   return Left.length - Right.length
 }
 
+function ValidateCanonicalDomains(Domains: string[], Name: string): void {
+  if (Domains.some(Domain => Domain.endsWith('.*'))) {
+    throw new TypeError(`${Name} must use canonical .tld wildcard suffixes`)
+  }
+}
+
 function NormalizeFlatView(Value: unknown, Name: string): string[] {
   if (!(Value instanceof Set) || Value.size === 0) {
     throw new TypeError(`${Name} must be a non-empty Set`)
@@ -54,7 +60,9 @@ function NormalizeFlatView(Value: unknown, Name: string): string[] {
     throw new TypeError(`${Name} must contain only non-empty strings`)
   }
 
-  return (Domains as string[]).sort(CompareCodePoints)
+  const NormalizedDomains = Domains as string[]
+  ValidateCanonicalDomains(NormalizedDomains, Name)
+  return NormalizedDomains.sort(CompareCodePoints)
 }
 
 function NormalizeGroupedView(Value: unknown, Name: string): string[][] {
@@ -72,7 +80,9 @@ function NormalizeGroupedView(Value: unknown, Name: string): string[][] {
       throw new TypeError(`${Name}[${Index}] must contain only non-empty strings`)
     }
 
-    return (Domains as string[]).sort(CompareCodePoints)
+    const NormalizedDomains = Domains as string[]
+    ValidateCanonicalDomains(NormalizedDomains, `${Name}[${Index}]`)
+    return NormalizedDomains.sort(CompareCodePoints)
   })
 
   return Groups.sort(CompareGroups)
@@ -92,7 +102,7 @@ export function CreateDomainArtifacts(Container: unknown, SourcePackageVersion: 
     throw new TypeError('Domain container must be a Map')
   }
   if (!(Container.get('Groups') instanceof Map)) {
-    throw new TypeError('Domain container must come from a wildcard-preserving tinyshield-lib release')
+    throw new TypeError('Domain container must come from a .tld-normalizing tinyshield-lib release')
   }
   if (SourcePackageVersion.length === 0) {
     throw new TypeError('Source package version must not be empty')
@@ -103,7 +113,7 @@ export function CreateDomainArtifacts(Container: unknown, SourcePackageVersion: 
   const EachDomain = NormalizeGroupedView(Container.get('EachDomain'), 'EachDomain')
   const EachDomainFull = NormalizeGroupedView(Container.get('EachDomainFull'), 'EachDomainFull')
   const Manifest: DomainCollectionManifest = {
-    SchemaVersion: 2,
+    SchemaVersion: 3,
     ContentHash: CreateContentHash(Normal, Full, EachDomain, EachDomainFull),
     SourcePackage,
     SourcePackageVersion,

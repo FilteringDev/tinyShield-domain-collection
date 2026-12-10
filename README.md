@@ -19,7 +19,7 @@ const domains = getDomainsList()
 const allowed = isAllowedToRun(new URL('https://sub.example.com/path'))
 ```
 
-`getDomainsList()` returns a fresh copy of the sorted `Full` list of collected domains and original suffix-wildcard patterns. `isAllowedToRun()` accepts HTTP(S) URLs, matches exact or parent domains at a DNS label boundary, and recognizes original patterns such as `example.*`, including multi-label suffixes. An original `example.*` also matches `example.com.evil` because all suffixes are allowed.
+`getDomainsList()` returns a fresh copy of the sorted canonical `Full` list. `isAllowedToRun()` accepts HTTP(S) URLs, matches exact or parent domains at a DNS label boundary, and recognizes Violentmonkey-style `example.tld` suffix wildcards, including multi-label suffixes. A stored `example.tld` also matches `example.com.evil` because the remaining hostname is the wildcard suffix.
 
 ```js
 isAllowedToRun(new URL('https://example.com/'))
@@ -34,7 +34,7 @@ isAllowedToRun(new URL('https://notexample.com/'))
 
 The same functions are available from the typed `@filteringdev/tinyshield-domain-collection/lib` subpath. tinyShield should call `getDomainsList()` only from its builder so this data package is not bundled into the userscript. Runtime consumers such as Extra can use `isAllowedToRun()` to decide whether tinyShield should run for a URL.
 
-The `Full` list is used for matching because `Normal` may contain synthetic wildcard groups that must not match uncollected suffixes. The data constants remain available:
+The `Full` list is the canonical matching set. Entries collapsed from multiple concrete suffixes are stored only as `.tld`; covered concrete entries are not exported separately. The data constants remain available:
 
 ```js
 import {
@@ -56,10 +56,10 @@ import Normal from '@filteringdev/tinyshield-domain-collection/normal.json' with
 
 | Export | JSON shape | Description |
 | --- | --- | --- |
-| `normal.json` | `string[]` | Deduplicated domain patterns from the tinyShield fetcher. |
-| `full.json` | `string[]` | Collected domains and original suffix-wildcard patterns, without expansion. |
-| `each-domain.json` | `string[][]` | Normal patterns grouped by registrable domain. |
-| `each-domain-full.json` | `string[][]` | Collected matching rules grouped by registrable domain name. |
+| `normal.json` | `string[]` | Canonical deduplicated domain patterns from the tinyShield fetcher. |
+| `full.json` | `string[]` | Canonical matching domains, including collapsed `.tld` suffix wildcards. |
+| `each-domain.json` | `string[][]` | Canonical normal patterns grouped by registrable domain. |
+| `each-domain-full.json` | `string[][]` | Canonical matching rules grouped by registrable domain name. |
 | `manifest.json` | object | Schema, source package, counts, and canonical content hash. |
 
 Every flat list, every group, and the list of groups are sorted by Unicode code point. The generated files do not contain timestamps, so identical source content produces byte-for-byte identical output.
@@ -68,7 +68,7 @@ Every flat list, every group, and the list of groups are sorted by Unicode code 
 
 ```ts
 type DomainCollectionManifest = {
-  readonly SchemaVersion: 2
+  readonly SchemaVersion: 3
   readonly ContentHash: string
   readonly SourcePackage: '@filteringdev/tinyshield-lib'
   readonly SourcePackageVersion: string
@@ -85,7 +85,7 @@ type DomainCollectionManifest = {
 
 ## Updating
 
-The scheduled workflow runs daily at 00:00 UTC and can also be started manually. Before enabling schema 2 builds, publish a wildcard-preserving `@filteringdev/tinyshield-lib` release and update the builder's pinned dependency. The build rejects older expanded data. Schema 2 changes the meaning of `Full` and `EachDomainFull`; consumers must handle original `.*` patterns and must not interpret synthetic `Normal` groups as matching rules.
+The scheduled workflow runs daily at 00:00 UTC and can also be started manually. Before enabling schema 3 builds, publish the `.tld`-normalizing `@filteringdev/tinyshield-lib` release and update the builder's pinned dependency. The build rejects domain views containing legacy trailing `.*` values. Schema 3 changes stored domain semantics: concrete suffix variants collapsed by tinyShield are represented only by `.tld`, and covered concrete values are removed from every exported view.
 
 The workflow performs these steps:
 
