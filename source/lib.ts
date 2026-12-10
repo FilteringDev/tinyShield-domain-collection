@@ -1,6 +1,6 @@
 import { Full } from './domain-data.js'
 
-const Domains = [...(Full as unknown as readonly string[])]
+const Domains = [...Full]
 
 function CompareCodePoints(Left: string, Right: string): number {
   const LeftPoints = [...Left].map(Character => Character.codePointAt(0) as number)
@@ -31,10 +31,12 @@ function BinarySearch(Candidate: string): boolean {
   return false
 }
 
+// oxlint-disable-next-line tinyshield/pascal-case
 export function getDomainsList(): string[] {
   return [...Domains]
 }
 
+// oxlint-disable-next-line tinyshield/pascal-case
 export function isAllowedToRun(Url: URL): boolean {
   if (Url.protocol !== 'http:' && Url.protocol !== 'https:') return false
   let Hostname = Url.hostname.toLowerCase()

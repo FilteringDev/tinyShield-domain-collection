@@ -101,7 +101,7 @@ Generated files and workflow-only version changes are not committed to Git or ta
 
 ## Development
 
-Node.js 24 and pnpm are required.
+Node.js 26 and pnpm are required.
 
 ```sh
 pnpm install --no-lockfile

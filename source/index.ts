@@ -19,9 +19,9 @@ export type DomainCollectionManifest = {
 	}
 }
 
-export const Normal = NormalData as unknown as readonly string[]
-export const Full = FullData as unknown as readonly string[]
-export const EachDomain = EachDomainData as unknown as readonly (readonly string[])[]
-export const EachDomainFull = EachDomainFullData as unknown as readonly (readonly string[])[]
-export const Manifest = ManifestData as unknown as DomainCollectionManifest
+export const Normal = NormalData
+export const Full = FullData
+export const EachDomain = EachDomainData
+export const EachDomainFull = EachDomainFullData
+export const Manifest = ManifestData as DomainCollectionManifest
 export { getDomainsList, isAllowedToRun } from './lib.js'

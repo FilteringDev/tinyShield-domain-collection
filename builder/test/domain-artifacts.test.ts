@@ -134,7 +134,9 @@ test('generated library exposes a sorted, mutation-isolated domain API', async (
   Root.Full.splice(0, Root.Full.length, 'changed.invalid')
   expect(Library.getDomainsList()).toEqual(ExpectedDomains)
 
+  // oxlint-disable-next-line typescript/unbound-method
   expect(Root.getDomainsList).toBe(Library.getDomainsList)
+  // oxlint-disable-next-line typescript/unbound-method
   expect(Root.isAllowedToRun).toBe(Library.isAllowedToRun)
 })
 

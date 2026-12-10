@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "tsx source/build.ts && tsc -p ../tsconfig.json",
-    "lint": "tsc --noEmit && tsc --noEmit -p ../tsconfig.json && eslint source/**/*.ts test/**/*.ts ../source/**/*.ts",
+    "lint": "tsc --noEmit && tsc --noEmit -p ../tsconfig.json && oxlint --type-aware source test",
     "release:check": "tsx source/check-release.ts",
     "test": "vitest run"
   },
@@ -12,13 +12,11 @@
     "@filteringdev/tinyshield-lib": "5.0.0"
   },
   "devDependencies": {
-    "@types/node": "^24.19.4",
-    "@typescript-eslint/eslint-plugin": "^8.75.0",
-    "@typescript-eslint/parser": "^8.75.0",
-    "eslint": "^10.16.0",
+    "@types/node": "^26.6.11",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "tsx": "^4.23.15",
-    "typescript": "^6.0.3",
-    "typescript-eslint": "^8.75.0",
-    "vitest": "^3.2.7"
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
   }
 }
