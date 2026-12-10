@@ -9,16 +9,16 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@filteringdev/tinyshield-lib": "4.1.0"
+    "@filteringdev/tinyshield-lib": "5.0.0"
   },
   "devDependencies": {
-    "@types/node": "^24.12.2",
-    "@typescript-eslint/eslint-plugin": "^8.59.2",
-    "@typescript-eslint/parser": "^8.59.2",
-    "eslint": "^10.3.0",
-    "tsx": "^4.21.0",
+    "@types/node": "^24.19.4",
+    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/parser": "^8.75.0",
+    "eslint": "^10.16.0",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.59.2",
-    "vitest": "^3.2.4"
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^3.2.7"
   }
 }
